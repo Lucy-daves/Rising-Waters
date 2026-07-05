@@ -1,0 +1,45 @@
+Example 1 — High flood risk (low-lying, poor drainage)
+
+FieldValueElevation (m)-15
+Distance to Nearest River (m)-80
+Land Cover-Wetland
+Soil Type-Clay
+Area Type-Urban
+Built-Up Area (%)-55
+Rainfall — Last 7 Days (mm)-220
+Rainfall — This Month (mm)-380
+Drainage Index-0.15
+Standing Water Currently Visible Nearby?-Likely
+NDVI-0.05
+NDWI-0.45
+Population Density-2500
+Past Floods at This Location-3
+Infrastructure Score-25
+Primary Water Supply-Municipal
+Electricity Access-Mixed
+Road Quality-Poor (unpaved)
+Distance to Nearest Hospital (km)-12
+Distance to Nearest Evacuation Point (km)-9
+
+
+Example 2 — Low flood risk (elevated, good drainage)
+
+FieldValueElevation (m)-320
+Distance to Nearest River (m)-4500
+Land Cover-Forest
+Soil Type-Sandy
+Area TypeRuralBuilt-Up Area (%)-8
+Rainfall — Last 7 Days (mm)-20
+Rainfall — This Month (mm)-60
+Drainage Index-0.85
+Standing Water Currently Visible Nearby?-Unlikely
+NDVI-0.6
+NDWI-0.3
+Population Density-90
+Past Floods at This Location-0
+Infrastructure Score-70
+Primary Water Supply-Well
+Electricity Access-Grid
+Road Quality-Good (paved)
+Distance to Nearest Hospital (km)-25
+Distance to Nearest Evacuation Point (km)-18

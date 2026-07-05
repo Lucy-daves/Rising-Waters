@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<div class="rw-topbar">
+    <div>
+        <h1>Admin Dashboard</h1>
+        <div class="subtitle">System-wide users, predictions, and model performance.</div>
+    </div>
+</div>
+
+{% if view == 'users' %}
+<div class="rw-card">
+    <h5 class="mb-3">Manage Users</h5>
+    <div class="table-responsive">
+        <table class="table table-rw align-middle mb-0">
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th></th></tr></thead>
+            <tbody>
+            {% for u in users %}
+                <tr>
+                    <td>{{ u.name }}</td>
+                    <td>{{ u.email }}</td>
+                    <td><span class="badge bg-secondary">{{ u.role.value if u.role.value else u.role }}</span></td>
+                    <td><span class="badge {{ 'badge-noflood' if u.is_active_flag else 'badge-flood' }}">{{ 'Active' if u.is_active_flag else 'Inactive' }}</span></td>
+                    <td>{{ u.created_at.strftime('%b %d, %Y') }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('admin.toggle_user_active', user_id=u.user_id) }}">
+                            <button class="btn btn-sm btn-outline-secondary">{{ 'Deactivate' if u.is_active_flag else 'Activate' }}</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% else %}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="rw-stat-card">
+            <div class="icon-wrap bg-grad-blue"><i class="bi bi-people-fill"></i></div>
+            <div><div class="value">{{ total_users }}</div><div class="label">Total Users</div></div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="rw-stat-card">
+            <div class="icon-wrap bg-grad-green"><i class="bi bi-bar-chart-fill"></i></div>
+            <div><div class="value">{{ total_predictions }}</div><div class="label">Total Predictions</div></div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a href="{{ url_for('admin.manage_users') }}" class="text-decoration-none">
+        <div class="rw-stat-card">
+            <div class="icon-wrap bg-grad-amber"><i class="bi bi-person-gear"></i></div>
+            <div><div class="value" style="font-size:1.1rem;">Manage</div><div class="label">Users</div></div>
+        </div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="rw-stat-card">
+            <div class="icon-wrap bg-grad-red"><i class="bi bi-cpu-fill"></i></div>
+            <div><div class="value" style="font-size:1.1rem;">{{ models[0].algorithm_type if models }}</div><div class="label">Active Model</div></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="rw-card h-100">
+            <h5 class="mb-3">Model Accuracy Comparison</h5>
+            <div class="table-responsive">
+                <table class="table table-rw align-middle mb-0">
+                    <thead><tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th></th></tr></thead>
+                    <tbody>
+                    {% for m in models %}
+                        <tr>
+                            <td>{{ m.algorithm_type }}</td>
+                            <td>{{ (m.accuracy * 100) | round(1) }}%</td>
+                            <td>{{ (m.precision * 100) | round(1) if m.precision }}%</td>
+                            <td>{{ (m.recall * 100) | round(1) if m.recall }}%</td>
+                            <td>{{ (m.f1_score * 100) | round(1) if m.f1_score }}%</td>
+                            <td>{% if m.is_active %}<span class="badge badge-noflood">Active</span>{% endif %}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="rw-card h-100">
+            <h5 class="mb-3">Recent Predictions (All Users)</h5>
+            <div class="table-responsive">
+                <table class="table table-rw align-middle mb-0">
+                    <thead><tr><th>User</th><th>Result</th><th>Confidence</th><th>Date</th><th></th></tr></thead>
+                    <tbody>
+                    {% for p in recent_predictions %}
+                        <tr>
+                            <td>{{ p.user.name if p.user else '—' }}</td>
+                            <td><span class="badge {{ 'badge-flood' if p.flood_result else 'badge-noflood' }}">{{ p.label }}</span></td>
+                            <td>{{ (p.flood_probability * 100) | round(1) }}%</td>
+                            <td>{{ p.prediction_date.strftime('%b %d') }}</td>
+                            <td>
+                                <form method="POST" action="{{ url_for('admin.delete_prediction', prediction_id=p.prediction_id) }}" onsubmit="return confirm('Delete this prediction?');">
+                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

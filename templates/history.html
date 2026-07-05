@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Prediction History{% endblock %}
+{% block content %}
+<div class="rw-topbar">
+    <div>
+        <h1>Prediction History</h1>
+        <div class="subtitle">Every prediction you've generated.</div>
+    </div>
+</div>
+
+<div class="rw-card">
+    {% if pagination.items %}
+    <div class="table-responsive">
+        <table class="table table-rw align-middle mb-0">
+            <thead>
+                <tr><th>Date</th><th>Elevation</th><th>Dist. to River</th><th>7d Rainfall</th><th>Land Cover</th><th>Drainage</th><th>Result</th><th>Confidence</th></tr>
+            </thead>
+            <tbody>
+            {% for p in pagination.items %}
+                <tr>
+                    <td>{{ p.prediction_date.strftime('%b %d, %Y %H:%M') }}</td>
+                    <td>{{ p.input_data.elevation_m }} m</td>
+                    <td>{{ p.input_data.distance_to_river_m }} m</td>
+                    <td>{{ p.input_data.rainfall_7d_mm }} mm</td>
+                    <td>{{ p.input_data.landcover }}</td>
+                    <td>{{ p.input_data.drainage_index }}</td>
+                    <td><span class="badge {{ 'badge-flood' if p.flood_result else 'badge-noflood' }}">{{ p.label }}</span></td>
+                    <td>{{ (p.flood_probability * 100) | round(1) }}%</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if pagination.pages > 1 %}
+    <nav class="mt-3">
+        <ul class="pagination justify-content-center mb-0">
+            <li class="page-item {{ 'disabled' if not pagination.has_prev }}">
+                <a class="page-link" href="{{ url_for('prediction.history', page=pagination.prev_num) if pagination.has_prev else '#' }}">Previous</a>
+            </li>
+            {% for page_num in pagination.iter_pages() %}
+                {% if page_num %}
+                <li class="page-item {{ 'active' if page_num == pagination.page }}">
+                    <a class="page-link" href="{{ url_for('prediction.history', page=page_num) }}">{{ page_num }}</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">…</span></li>
+                {% endif %}
+            {% endfor %}
+            <li class="page-item {{ 'disabled' if not pagination.has_next }}">
+                <a class="page-link" href="{{ url_for('prediction.history', page=pagination.next_num) if pagination.has_next else '#' }}">Next</a>
+            </li>
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="text-center py-5 text-muted">
+        <i class="bi bi-clock-history" style="font-size:2.5rem;"></i>
+        <p class="mt-2 mb-3">No prediction history yet.</p>
+        <a href="{{ url_for('prediction.predict') }}" class="btn btn-rw-primary btn-sm">Make a prediction</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}New Prediction{% endblock %}
+{% block content %}
+<div class="rw-topbar">
+    <div>
+        <h1>New Flood Risk Prediction</h1>
+        <div class="subtitle">Enter the location's terrain, rainfall, and infrastructure details to check flood risk.</div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <form method="POST" id="rw-predict-form" novalidate>
+            {{ form.hidden_tag() }}
+
+            <div class="rw-card mb-3">
+                <h5 class="mb-3"><i class="bi bi-map"></i> Terrain &amp; Location</h5>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        {{ form.elevation_m.label(class="form-label fw-semibold") }}
+                        {{ form.elevation_m(class="form-control", placeholder="e.g. 45") }}
+                        {% for e in form.elevation_m.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.distance_to_river_m.label(class="form-label fw-semibold") }}
+                        {{ form.distance_to_river_m(class="form-control", placeholder="e.g. 250") }}
+                        {% for e in form.distance_to_river_m.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.landcover.label(class="form-label fw-semibold") }}
+                        {{ form.landcover(class="form-select") }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.soil_type.label(class="form-label fw-semibold") }}
+                        {{ form.soil_type(class="form-select") }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.urban_rural.label(class="form-label fw-semibold") }}
+                        {{ form.urban_rural(class="form-select") }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.built_up_percent.label(class="form-label fw-semibold") }}
+                        {{ form.built_up_percent(class="form-control", placeholder="e.g. 40") }}
+                        {% for e in form.built_up_percent.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="rw-card mb-3">
+                <h5 class="mb-3"><i class="bi bi-cloud-rain-heavy"></i> Rainfall &amp; Drainage</h5>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        {{ form.rainfall_7d_mm.label(class="form-label fw-semibold") }}
+                        {{ form.rainfall_7d_mm(class="form-control", placeholder="e.g. 180") }}
+                        {% for e in form.rainfall_7d_mm.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.monthly_rainfall_mm.label(class="form-label fw-semibold") }}
+                        {{ form.monthly_rainfall_mm(class="form-control", placeholder="e.g. 320") }}
+                        {% for e in form.monthly_rainfall_mm.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.drainage_index.label(class="form-label fw-semibold") }}
+                        {{ form.drainage_index(class="form-control", placeholder="e.g. 0.25", step="0.01") }}
+                        {% for e in form.drainage_index.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.water_presence_flag.label(class="form-label fw-semibold") }}
+                        {{ form.water_presence_flag(class="form-select") }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.ndvi.label(class="form-label fw-semibold") }}
+                        {{ form.ndvi(class="form-control", placeholder="e.g. 0.10", step="0.01") }}
+                        {% for e in form.ndvi.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.ndwi.label(class="form-label fw-semibold") }}
+                        {{ form.ndwi(class="form-control", placeholder="e.g. 0.30", step="0.01") }}
+                        {% for e in form.ndwi.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="rw-card mb-3">
+                <h5 class="mb-3"><i class="bi bi-people"></i> Population &amp; Land Use</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        {{ form.population_density_per_km2.label(class="form-label fw-semibold") }}
+                        {{ form.population_density_per_km2(class="form-control", placeholder="e.g. 1200") }}
+                        {% for e in form.population_density_per_km2.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.historical_flood_count.label(class="form-label fw-semibold") }}
+                        {{ form.historical_flood_count(class="form-control", placeholder="e.g. 2") }}
+                        {% for e in form.historical_flood_count.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="rw-card mb-3">
+                <h5 class="mb-3"><i class="bi bi-signpost-split"></i> Infrastructure &amp; Access</h5>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        {{ form.infrastructure_score.label(class="form-label fw-semibold") }}
+                        {{ form.infrastructure_score(class="form-control", placeholder="e.g. 35") }}
+                        {% for e in form.infrastructure_score.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.water_supply.label(class="form-label fw-semibold") }}
+                        {{ form.water_supply(class="form-select") }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.electricity.label(class="form-label fw-semibold") }}
+                        {{ form.electricity(class="form-select") }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.road_quality.label(class="form-label fw-semibold") }}
+                        {{ form.road_quality(class="form-select") }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.nearest_hospital_km.label(class="form-label fw-semibold") }}
+                        {{ form.nearest_hospital_km(class="form-control", placeholder="e.g. 5") }}
+                        {% for e in form.nearest_hospital_km.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.nearest_evac_km.label(class="form-label fw-semibold") }}
+                        {{ form.nearest_evac_km(class="form-control", placeholder="e.g. 3") }}
+                        {% for e in form.nearest_evac_km.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-rw-primary btn-lg w-100">
+                <i class="bi bi-lightning-charge-fill"></i> Predict Flood Risk
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

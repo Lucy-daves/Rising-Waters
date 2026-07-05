@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Rising Waters{% endblock %} — Flood Prediction</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="rw-shell">
+        <aside class="rw-sidebar" id="rw-sidebar">
+            <div class="rw-brand"><i class="bi bi-water"></i> Rising Waters</div>
+            <nav class="rw-nav">
+                <a href="{{ url_for('dashboard.index') }}" class="{{ 'active' if request.endpoint == 'dashboard.index' }}">
+                    <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                </a>
+                <a href="{{ url_for('prediction.predict') }}" class="{{ 'active' if request.endpoint == 'prediction.predict' }}">
+                    <i class="bi bi-cloud-rain-heavy-fill"></i> New Prediction
+                </a>
+                <a href="{{ url_for('prediction.history') }}" class="{{ 'active' if request.endpoint == 'prediction.history' }}">
+                    <i class="bi bi-clock-history"></i> Prediction History
+                </a>
+                {% if current_user.is_authenticated and current_user.is_admin %}
+                <a href="{{ url_for('admin.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('admin.') }}">
+                    <i class="bi bi-shield-lock-fill"></i> Admin Panel
+                </a>
+                {% endif %}
+            </nav>
+            <div class="rw-sidebar-footer">
+                {% if current_user.is_authenticated %}
+                <div class="rw-user-chip mb-2">
+                    <div class="avatar">{{ current_user.name[0]|upper }}</div>
+                    <div>
+                        <div class="fw-semibold text-white">{{ current_user.name }}</div>
+                        <div style="font-size:0.75rem;opacity:0.75;">{{ current_user.role.value if current_user.role.value else current_user.role }}</div>
+                    </div>
+                </div>
+                <a href="{{ url_for('auth.logout') }}" class="btn btn-sm btn-outline-light w-100">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+                {% endif %}
+            </div>
+        </aside>
+
+        <main class="rw-content">
+            <button class="btn btn-sm btn-outline-secondary d-md-none mb-3" id="rw-sidebar-toggle">
+                <i class="bi bi-list"></i> Menu
+            </button>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'danger' else category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <div class="rw-loading-overlay" id="rw-loading-overlay">
+        <div class="rw-droplet-spinner"></div>
+        <div>Analyzing weather patterns…</div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

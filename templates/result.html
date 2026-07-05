@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Prediction Result{% endblock %}
+{% block content %}
+<div class="rw-topbar">
+    <div>
+        <h1>Prediction Result</h1>
+        <div class="subtitle">Generated {{ prediction.prediction_date.strftime('%b %d, %Y at %H:%M') }}</div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="rw-result-hero {{ 'flood' if prediction.flood_result else 'noflood' }}">
+            <div class="rw-result-icon">
+                <i class="bi {{ 'bi-exclamation-triangle-fill' if prediction.flood_result else 'bi-shield-check' }}"></i>
+            </div>
+            <div class="rw-result-label">{{ prediction.label }}</div>
+            <div class="rw-result-prob">Confidence: {{ (prediction.flood_probability * 100) | round(1) }}%</div>
+        </div>
+
+        <div class="rw-card mb-3">
+            <h5 class="mb-3">Input Values</h5>
+            <div class="row g-3">
+                <div class="col-6 col-md-4"><div class="text-muted small">Elevation</div><div class="fw-semibold">{{ prediction.input_data.elevation_m }} m</div></div>
+                <div class="col-6 col-md-4"><div class="text-muted small">Distance to River</div><div class="fw-semibold">{{ prediction.input_data.distance_to_river_m }} m</div></div>
+                <div class="col-6 col-md-4"><div class="text-muted small">Land Cover</div><div class="fw-semibold">{{ prediction.input_data.landcover }}</div></div>
+                <div class="col-6 col-md-4"><div class="text-muted small">Soil Type</div><div class="fw-semibold">{{ prediction.input_data.soil_type }}</div></div>
+                <div class="col-6 col-md-4"><div class="text-muted small">7-Day Rainfall</div><div class="fw-semibold">{{ prediction.input_data.rainfall_7d_mm }} mm</div></div>
+                <div class="col-6 col-md-4"><div class="text-muted small">Monthly Rainfall</div><div class="fw-semibold">{{ prediction.input_data.monthly_rainfall_mm }} mm</div></div>
+                <div class="col-6 col-md-4"><div class="text-muted small">Drainage Index</div><div class="fw-semibold">{{ prediction.input_data.drainage_index }}</div></div>
+                <div class="col-6 col-md-4"><div class="text-muted small">Standing Water Nearby</div><div class="fw-semibold">{{ prediction.input_data.water_presence_flag }}</div></div>
+                <div class="col-6 col-md-4"><div class="text-muted small">Population Density</div><div class="fw-semibold">{{ prediction.input_data.population_density_per_km2 }} /km²</div></div>
+                <div class="col-6 col-md-4"><div class="text-muted small">Past Floods Here</div><div class="fw-semibold">{{ prediction.input_data.historical_flood_count }}</div></div>
+                <div class="col-6 col-md-4"><div class="text-muted small">Infrastructure Score</div><div class="fw-semibold">{{ prediction.input_data.infrastructure_score }}</div></div>
+                <div class="col-6 col-md-4"><div class="text-muted small">Model Used</div><div class="fw-semibold">{{ prediction.ml_model.model_name }}</div></div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('prediction.predict') }}" class="btn btn-rw-primary flex-fill"><i class="bi bi-arrow-repeat"></i> New Prediction</a>
+            <a href="{{ url_for('prediction.history') }}" class="btn btn-outline-secondary flex-fill">View History</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
